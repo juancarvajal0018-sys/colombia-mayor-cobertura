@@ -1,0 +1,5 @@
+datos/dane/proyecciones_municipal.xlsx
+datos/geih/*.zip
+datos/geih/*/
+__pycache__/
+.venv/

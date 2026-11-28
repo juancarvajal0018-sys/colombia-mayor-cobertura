@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colombia Mayor: ¿llega a donde más se necesita?</title>
+<style>
+:root{--ink:#1d2433;--muted:#5b6578;--line:#e3e7ee;--bg:#fbfaf7;--card:#fff;--accent:#1f5f8b;--warm:#d9622b;--cool:#2c7fb8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header.hero{background:#14263a;color:#fff;padding:48px 0 36px}
+header.hero h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px;font-weight:700}
+header.hero p{margin:0;max-width:740px;font-size:1.1rem;color:#d7e2ee}
+.byline{font:14px system-ui,sans-serif;color:#9fb4c9;margin-top:18px}
+.bar{position:sticky;top:0;z-index:20;background:#fffdf8e8;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);font:15px system-ui,sans-serif}
+.bar .wrap{display:flex;gap:18px;align-items:center;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.bar label{color:var(--muted);margin-right:6px}
+select{font:15px system-ui,sans-serif;padding:7px 10px;border:1px solid #c9d1de;border-radius:8px;background:#fff;color:var(--ink)}
+section{padding:36px 0 8px}
+h2{font-size:1.55rem;margin:0 0 6px}
+h2 .n{font:600 .8rem system-ui,sans-serif;color:var(--accent);letter-spacing:.08em;display:block;margin-bottom:4px}
+h3{font:600 1.05rem system-ui,sans-serif;margin:26px 0 4px}
+.sub{font:14.5px/1.5 system-ui,sans-serif;color:var(--muted);margin:0 0 8px}
+p{margin:.6em 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:15px/1.5 system-ui,sans-serif}
+.card b{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:system-ui,sans-serif}
+.kpi .v{font-size:1.55rem;font-weight:700}
+.kpi .l{font-size:.82rem;color:var(--muted)}
+.find{background:#fff;border-left:4px solid var(--warm);padding:12px 18px;margin:18px 0;font-size:1.02rem}
+.find ul{margin:6px 0 0;padding-left:20px}
+.note{font:13.5px/1.5 system-ui,sans-serif;color:var(--muted);border-top:1px dashed var(--line);margin-top:6px;padding-top:6px}
+.chart{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.two{grid-template-columns:1fr}header.hero h1{font-size:1.8rem}}
+.warn{background:#fff6e0;border-left:4px solid #e0a100;padding:10px 14px;font:14.5px/1.5 system-ui,sans-serif;margin:12px 0}
+footer{padding:30px 0 60px;font:13.5px/1.5 system-ui,sans-serif;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<h1>¿Llega Colombia Mayor a donde más se necesita?</h1>
+<p>Un recorrido por la cobertura territorial del subsidio al adulto mayor entre 2022 y 2025: cuántos reciben el subsidio, cuántos mayores siguen sin pensión y si los cupos están donde está la necesidad.</p>
+<div class="byline">Introducción a Python · Juan Esteban Carvajal Cruz y Olga Lucia Ramirez Ordoñez</div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+<span><label for="selDep">Departamento</label><select id="selDep"></select></span>
+<span><label for="selAnio">Año</label><select id="selAnio"></select></span>
+<span class="sub" style="margin:0">También puedes hacer clic en un departamento de cualquier mapa.</span>
+</div></div>
+
+<div class="wrap">
+
+<section>
+<h2><span class="n">1 · LA PREGUNTA</span>¿Está el programa donde están los mayores sin pensión?</h2>
+<p>Colombia no tiene pensión para todos sus mayores: cerca de tres de cada cuatro personas en edad de pensión no reciben una. Colombia Mayor existe para ese grupo, pero reparte un número limitado de cupos. La pregunta de este reporte es territorial: <b>¿los cupos siguen a la población que más lo necesita, o se quedan donde históricamente hubo más?</b></p>
+<div class="find" id="hallazgos"></div>
+</section>
+
+<section>
+<h2><span class="n">2 · EL PROGRAMA</span>¿Qué es Colombia Mayor?</h2>
+<p>Es el programa de protección social al adulto mayor del Gobierno nacional, a cargo de Prosperidad Social. Entrega un subsidio económico periódico a personas mayores que no tienen pensión y están en condición de vulnerabilidad. Los cupos se asignan por territorio, así que la cobertura no es automática: depende de cuántos cupos existan en cada municipio y departamento.</p>
+<p class="note">Los montos y requisitos cambian por norma y aquí no se usan. Medimos algo más simple: cuántos beneficiarios hay frente a cuántos mayores no tienen pensión.</p>
+</section>
+
+<section>
+<h2><span class="n">3 · LOS DATOS</span>Qué usamos y por qué</h2>
+<div class="cards" id="tarjetas"></div>
+<div class="warn" id="avisoDenom"></div>
+</section>
+
+<section>
+<h2><span class="n">4 · EXPLORACIÓN</span>Qué muestran los datos</h2>
+<h3>El tamaño del problema</h3>
+<p class="sub">Del total de personas en edad de pensión (mujeres 57+, hombres 62+), solo una parte tiene pensión. Colombia Mayor llega a una fracción del resto.</p>
+<div id="gTam" class="chart" style="height:380px"></div>
+<p class="note">Fuente: GEIH (proporción con pensión y población ponderada) y PQR (beneficiarios). Suma de los 24 departamentos analizados.</p>
+
+<h3>Cobertura por departamento</h3>
+<p class="sub">Cobertura = beneficiarios ÷ mayores en edad de pensión sin pensión. Es la medida habitual, pero no cuenta el tamaño de la población.</p>
+<div id="mCob" class="chart" style="height:620px"></div>
+<div class="two">
+ <div><div id="gHeat" class="chart" style="height:640px"></div></div>
+ <div><div id="gPP" class="chart" style="height:640px"></div></div>
+</div>
+<p class="note">Izquierda: cobertura por año. Derecha: porcentaje de mayores en edad de pensión que no tiene pensión en el año elegido.</p>
+
+<h3>Quién subió y quién bajó</h3>
+<p class="sub">Cambio de la cobertura entre el primer y el último año. La población en edad de pensión crece cada año, así que mantener el número de cupos ya implica perder cobertura.</p>
+<div id="gSlope" class="chart" style="height:640px"></div>
+</section>
+
+<section>
+<h2><span class="n">5 · UNA MEJOR COMPARACIÓN</span>¿Dónde están los mayores sin pensión y dónde están los cupos?</h2>
+<p>Una cobertura alta en un departamento pequeño puede esconder mucho menos adultos mayores sin atender que una cobertura media en un departamento grande. Por eso comparamos <b>participaciones</b>: qué porcentaje de todos los mayores sin pensión del país vive en cada departamento y qué porcentaje de los beneficiarios recibe.</p>
+<p>El <b>índice de focalización</b> es el cociente entre ambos. Un valor de 1 significa que el departamento recibe cupos en proporción a su población sin pensión. Menos de 1 indica que recibe menos de lo que le tocaría; más de 1, que recibe más.</p>
+<div id="mFoc" class="chart" style="height:640px"></div>
+<p class="note">Color: índice de focalización. Burbujas: número de mayores sin pensión. Los departamentos grandes y en naranja son donde la brecha pesa más.</p>
+<div class="two">
+ <div><div id="gSc" class="chart" style="height:560px"></div></div>
+ <div><div id="gCupos" class="chart" style="height:560px"></div></div>
+</div>
+<p class="note">Derecha: cupos que faltarían para que el departamento alcance la cobertura promedio nacional. Es un ejercicio de referencia, no una meta oficial ni una cifra de demanda: no todos los mayores sin pensión cumplen los requisitos del programa.</p>
+</section>
+
+<section>
+<h2><span class="n">6 · FICHA TERRITORIAL</span><span id="fichaTitulo"></span></h2>
+<p class="sub">Cambia de departamento arriba para actualizar esta ficha.</p>
+<div id="fichaAviso"></div>
+<div class="kpis" id="fichaKpis"></div>
+<div class="find" id="fichaTexto"></div>
+<div class="two">
+ <div><div id="f1" class="chart" style="height:340px"></div></div>
+ <div><div id="f2" class="chart" style="height:340px"></div></div>
+</div>
+<div class="two">
+ <div><div id="f3" class="chart" style="height:460px"></div></div>
+ <div><div id="f4" class="chart" style="height:460px"></div></div>
+</div>
+<p class="note">Los municipios se comparan solo en número de beneficiarios (PQR): no hay una estimación de mayores sin pensión por municipio con estas fuentes.</p>
+</section>
+
+<section>
+<h2><span class="n">7 · CÓMO LEERLO</span>Límites que conviene tener presentes</h2>
+<ul style="font-size:1rem">
+<li>Los resultados describen una <b>asignación por cupos</b>. No se afirma que un departamento tenga más o menos cupos <i>por</i> alguna razón.</li>
+<li>Los mayores sin pensión son un máximo posible de demanda. Faltaría cruzarlos con pobreza para saber cuántos cumplen los requisitos.</li>
+<li>La GEIH permite estimar por departamento solo para 23 departamentos y Bogotá. Los nueve departamentos nuevos quedan fuera del análisis.</li>
+<li>En Bogotá, la GEIH registra más personas que dicen recibir Colombia Mayor que beneficiarios en el PQR. Puede deberse a que se confunde con subsidios distritales; es una hipótesis que no verificamos.</li>
+<li>En 2023 y 2024 el PQR solo trae el total anual de beneficiarios; en 2025 usamos el promedio de los ciclos 1 a 11. No son exactamente el mismo tipo de cifra que 2020 a 2022 (promedio de pagos).</li>
+<li id="limMeses" style="display:none"></li>
+<li>Las proporciones de la GEIH tienen margen de error, mayor en los departamentos pequeños. En la ficha se muestra una medida aproximada (coeficiente de variación).</li>
+</ul>
+</section>
+</div>
+<footer><div class="wrap">Elaborado con Python (pandas, geopandas, statsmodels y Plotly). Fuentes: Prosperidad Social (PQR), DANE (GEIH 2022–2025 y Marco Geoestadístico Nacional).</div></footer>
+
+<script>/*PLOTLY*/</script>
+<script>/*DATOS*/</script>
+<script>
+const D = DATOS.deptos, G = DATOS.geo, M = DATOS.meta, YRS = M.anios, LAST = YRS[YRS.length-1], FIRST = YRS[0];
+const CODES = Object.keys(D), AN = CODES.filter(c => D[c].analizado);
+let selDep = D['20'] && D['20'].analizado ? '20' : AN[0], selYear = LAST;
+const INK = '#1d2433', MUT = '#5b6578', WARM = '#d9622b', COOL = '#2c7fb8';
+const fmt = n => (n == null ? '–' : Math.round(n).toLocaleString('es-CO'));
+const pct = (x, d=1) => (x == null ? '–' : (x*100).toLocaleString('es-CO', {minimumFractionDigits:d, maximumFractionDigits:d}) + ' %');
+const LAY = (o={}) => Object.assign({font:{family:'system-ui,sans-serif',size:12,color:INK}, paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)', margin:{l:50,r:20,t:46,b:40}}, o);
+const CFG = {displayModeBar:false, responsive:true};
+const mv = (c, y) => (D[c].anios[y] || null);
+
+function nat(y){
+  let b=0, s=0, p=0;
+  AN.forEach(c => { const m = mv(c,y); if(m){ b+=m.beneficiarios; s+=m.sin_pension; p+=m.pob_epp; }});
+  return {ben:b, sin:s, pob:p, cob:b/s};
+}
+function shares(y){
+  const n = nat(y), out = {};
+  AN.forEach(c => { const m = mv(c,y); if(!m) return;
+    const shS = m.sin_pension/n.sin, shB = m.beneficiarios/n.ben;
+    out[c] = {shS, shB, foc: shB/shS, cupos: m.sin_pension*n.cob - m.beneficiarios}; });
+  return out;
+}
+function lerp(a,b,t){return a+(b-a)*t}
+function hex(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+function ramp(stops,t){ t=Math.max(0,Math.min(1,t)); const k=t*(stops.length-1), i=Math.min(Math.floor(k),stops.length-2), f=k-i;
+  const a=hex(stops[i]), b=hex(stops[i+1]); return 'rgb('+a.map((v,j)=>Math.round(lerp(v,b[j],f))).join(',')+')'; }
+const BLUES = ['#eef5fb','#bcd8ec','#7fb5d9','#3f8fc1','#1f5f8b','#0f3556'];
+const DIV = ['#d9622b','#eea878','#f3ece4','#a9cfe6','#2c7fb8']; // naranja (subatendido) → azul (más cupos)
+
+function mapa(div, valFn, o){
+  const tr = [];
+  Object.keys(G).forEach(c => {
+    const v = D[c].analizado ? valFn(c) : null;
+    const col = v == null ? '#dcdcdc' : ramp(o.stops, (v-o.cmin)/(o.cmax-o.cmin));
+    tr.push({type:'scatter', x:G[c].x, y:G[c].y, mode:'lines', fill:'toself', fillcolor:col, name:c,
+      line:{width: c===selDep ? 2.6 : .6, color: c===selDep ? INK : '#fff'}, hoverinfo:'text',
+      text: D[c].nombre + '<br>' + (v==null ? 'Fuera del análisis' : o.fmtv(v, c)), showlegend:false});
+  });
+  if(o.bubble){
+    const cs = AN.filter(c => o.bubble(c) != null);
+    tr.push({type:'scatter', mode:'markers', x:cs.map(c=>G[c].cx), y:cs.map(c=>G[c].cy), name:'burbujas', hoverinfo:'skip', showlegend:false,
+      marker:{size:cs.map(c=>o.bubble(c)), sizemode:'area', sizeref:2*Math.max(...cs.map(c=>o.bubble(c)))/(46**2), sizemin:3,
+              color:'rgba(20,38,58,.28)', line:{color:'rgba(20,38,58,.7)', width:1}}});
+  }
+  tr.push({type:'scatter', x:[null], y:[null], mode:'markers', hoverinfo:'skip', showlegend:false,
+    marker:{color:[o.cmin], cmin:o.cmin, cmax:o.cmax, showscale:true, colorscale:o.stops.map((c,i)=>[i/(o.stops.length-1),c]),
+      colorbar:{title:{text:o.titulo, side:'right'}, thickness:12, len:.7, tickformat:o.tickformat||''}}});
+  Plotly.react(div, tr, LAY({xaxis:{visible:false}, yaxis:{visible:false, scaleanchor:'x'}, margin:{l:0,r:0,t:10,b:0}}), CFG);
+  const el = document.getElementById(div);
+  el.removeAllListeners && el.removeAllListeners('plotly_click');
+  el.on('plotly_click', e => { const c = e.points[0].data.name; if(D[c]) setDep(c); });
+}
+
+/* ---------- Secciones ---------- */
+function hallazgos(){
+  const y = LAST, n = nat(y), s = shares(y);
+  const orden = AN.filter(c=>s[c]).sort((a,b)=>mv(b,y).sin_pension-mv(a,y).sin_pension).slice(0,3);
+  const shSin = orden.reduce((t,c)=>t+s[c].shS,0), shBen = orden.reduce((t,c)=>t+s[c].shB,0);
+  const bajos = AN.filter(c=>s[c] && s[c].foc<0.8);
+  const cob = AN.filter(c=>mv(c,y)).sort((a,b)=>mv(b,y).cobertura-mv(a,y).cobertura);
+  const mayor = cob[0], menor = cob[cob.length-1];
+  document.getElementById('hallazgos').innerHTML = '<b>Lo que encontramos (' + y + ')</b><ul>' +
+    '<li>En los 24 departamentos analizados hay cerca de <b>' + fmt(n.sin) + '</b> mayores en edad de pensión sin pensión y <b>' + fmt(n.ben) + '</b> beneficiarios: una cobertura nacional de <b>' + pct(n.cob) + '</b>.</li>' +
+    '<li>' + orden.map(c=>D[c].nombre).join(', ').replace(/, ([^,]*)$/, ' y $1') + ' concentran el <b>' + pct(shSin,0) + '</b> de los mayores sin pensión, pero reciben el <b>' + pct(shBen,0) + '</b> de los beneficiarios.</li>' +
+    '<li>La cobertura va de <b>' + pct(mv(menor,y).cobertura) + '</b> en ' + D[menor].nombre + ' a <b>' + pct(mv(mayor,y).cobertura) + '</b> en ' + D[mayor].nombre + '.</li>' +
+    '<li><b>' + bajos.length + '</b> departamentos reciben menos del 80 % de los cupos que les tocarían por su población sin pensión' + (bajos.length ? ': ' + bajos.map(c=>D[c].nombre).join(', ').replace(/, ([^,]*)$/, ' y $1') : '') + '.</li></ul>';
+}
+function tarjetas(){
+  const geih = M.geih_personas.toLocaleString('es-CO');
+  document.getElementById('tarjetas').innerHTML =
+   '<div class="card"><b>PQR · Prosperidad Social</b>Beneficiarios de Colombia Mayor por municipio. Contiene ' + M.pqr_munis.toLocaleString('es-CO') + ' municipios y ' + M.pqr_filas.toLocaleString('es-CO') + ' registros municipio-año entre 2020 y 2025. Usamos los datos del PQR porque es el único registro administrativo con el detalle territorial.</div>' +
+   '<div class="card"><b>GEIH · DANE</b>Encuesta de hogares ' + FIRST + '–' + LAST + '. Usamos ' + geih + ' registros de personas en edad de pensión para estimar qué proporción tiene pensión y cuántos mayores hay por departamento.</div>' +
+   '<div class="card"><b>Edad de pensión</b>Mujeres desde 57 años y hombres desde 62. Así se define el universo de mayores sobre el que se mide la cobertura.</div>' +
+   '<div class="card"><b>Territorio</b>' + M.n_analizados + ' departamentos con estimación confiable (23 más Bogotá). Los nueve departamentos nuevos se excluyen. Mapa: Marco Geoestadístico Nacional del DANE.</div>';
+  document.getElementById('avisoDenom').innerHTML = '<b>Sobre el denominador.</b> La población en edad de pensión sale de ' + (M.denominador.indexOf('GEIH')>=0 ? 'los factores de expansión de la GEIH, que ya están calibrados con las proyecciones del DANE. Si se usan directamente las proyecciones, las cifras pueden moverse levemente.' : 'las proyecciones de población del DANE.');
+}
+function tam(){
+  const x=[], con=[], sinNo=[], cm=[];
+  YRS.forEach(y => { let c=0, s=0, b=0; AN.forEach(k => { const m=mv(k,y); if(m){ c+=m.pob_epp*m.p_pension; s+=m.sin_pension; b+=m.beneficiarios; }});
+    x.push(String(y)); con.push(c); cm.push(b); sinNo.push(s-b); });
+  Plotly.react('gTam', [
+    {type:'bar', x, y:con, name:'Con pensión', marker:{color:'#b8c4d3'}},
+    {type:'bar', x, y:sinNo, name:'Sin pensión y sin Colombia Mayor', marker:{color:WARM}},
+    {type:'bar', x, y:cm, name:'Beneficiarios de Colombia Mayor', marker:{color:COOL}}],
+    LAY({barmode:'stack', title:{text:'Personas en edad de pensión', x:0, font:{size:14}}, legend:{orientation:'h', y:-0.15}, yaxis:{tickformat:'.2s'}}), CFG);
+}
+function cobMapa(){
+  const y = selYear, vals = AN.map(c=>mv(c,y) && mv(c,y).cobertura).filter(v=>v!=null);
+  mapa('mCob', c => mv(c,y) ? mv(c,y).cobertura : null, {stops:BLUES, cmin:Math.min(...vals), cmax:Math.max(...vals), titulo:'Cobertura ' + y, tickformat:'.0%',
+    fmtv:(v,c)=>'Cobertura ' + y + ': ' + pct(v) + '<br>Beneficiarios: ' + fmt(mv(c,y).beneficiarios)});
+}
+function heat(){
+  const ord = AN.slice().sort((a,b)=>(mv(b,LAST)?.cobertura||0)-(mv(a,LAST)?.cobertura||0));
+  Plotly.react('gHeat', [{type:'heatmap', z:ord.map(c=>YRS.map(y=>mv(c,y)?mv(c,y).cobertura:null)), x:YRS.map(String), y:ord.map(c=>D[c].nombre),
+    colorscale:BLUES.map((c,i)=>[i/(BLUES.length-1),c]), texttemplate:'%{z:.0%}', textfont:{size:10}, showscale:false, xgap:2, ygap:2, hovertemplate:'%{y}<br>%{x}: %{z:.1%}<extra></extra>'}],
+    LAY({title:{text:'Cobertura por año', x:0, font:{size:14}}, yaxis:{autorange:'reversed', tickfont:{size:10}}, margin:{l:110,r:10,t:46,b:30}, xaxis:{type:'category'}}), CFG);
+}
+function lollipop(div, items, o){
+  items = items.slice().sort((a,b)=>a.v-b.v);
+  const lx=[], ly=[]; items.forEach(i=>{ lx.push(0, i.v, null); ly.push(i.n, i.n, null); });
+  Plotly.react(div, [
+    {type:'scatter', mode:'lines', x:lx, y:ly, line:{color:'#c9d1de', width:2}, hoverinfo:'skip', showlegend:false},
+    {type:'scatter', mode:'markers', x:items.map(i=>i.v), y:items.map(i=>i.n), marker:{size:10, color:items.map(i=>o.color(i)), line:{color:'#fff', width:1}},
+     text:items.map(i=>o.hov(i)), hoverinfo:'text', showlegend:false}],
+    LAY({title:{text:o.titulo, x:0, font:{size:14}}, xaxis:Object.assign({gridcolor:'#eef1f5', zeroline:true}, o.xaxis||{}), yaxis:{tickfont:{size:10}, automargin:true}, margin:{l:110,r:20,t:46,b:40}, shapes:o.shapes||[]}), CFG);
+}
+function pp(){
+  const y=selYear;
+  lollipop('gPP', AN.filter(c=>mv(c,y)).map(c=>({n:D[c].nombre, v:1-mv(c,y).p_pension, cod:c})),
+    {titulo:'% sin pensión, ' + y, color:i=>i.cod===selDep?INK:WARM, hov:i=>i.n+'<br>Sin pensión: '+pct(i.v), xaxis:{tickformat:'.0%', range:[0.4,1]}});
+}
+function slope(){
+  const a=FIRST, b=LAST;
+  const cs = AN.filter(c=>mv(c,a)&&mv(c,b));
+  lollipop('gSlope', cs.map(c=>({n:D[c].nombre, v:(mv(c,b).cobertura-mv(c,a).cobertura)*100, a:mv(c,a).cobertura, b:mv(c,b).cobertura, cod:c})),
+    {titulo:'Cambio de la cobertura ' + a + ' → ' + b + ' (puntos porcentuales)', color:i=>i.v>=0?COOL:WARM,
+     hov:i=>i.n+'<br>'+pct(i.a)+' → '+pct(i.b)+'<br>'+(i.v>0?'+':'')+i.v.toFixed(1)+' pp', xaxis:{ticksuffix:' pp'}});
+}
+function foco(){
+  const y=selYear, s=shares(y);
+  mapa('mFoc', c => s[c] ? s[c].foc : null, {stops:DIV, cmin:0.4, cmax:1.6, titulo:'Índice de focalización ' + y, tickformat:'.1f',
+    bubble:c => mv(c,y) ? mv(c,y).sin_pension : null,
+    fmtv:(v,c)=>'Índice de focalización: ' + v.toFixed(2) + '<br>Mayores sin pensión: ' + fmt(mv(c,y).sin_pension) + ' (' + pct(s[c].shS) + ' del total)<br>Beneficiarios: ' + fmt(mv(c,y).beneficiarios) + ' (' + pct(s[c].shB) + ' del total)'});
+  const cs = AN.filter(c=>s[c]), mx = Math.max(...cs.map(c=>Math.max(s[c].shS,s[c].shB)))*1.08;
+  Plotly.react('gSc', [
+    {type:'scatter', mode:'lines', x:[0,mx], y:[0,mx], line:{color:MUT, dash:'dot'}, hoverinfo:'skip', showlegend:false},
+    {type:'scatter', mode:'markers+text', x:cs.map(c=>s[c].shS), y:cs.map(c=>s[c].shB), text:cs.map(c=>(s[c].shS>0.04||Math.abs(s[c].foc-1)>0.45)?D[c].nombre:''), textposition:'top center', textfont:{size:10},
+     marker:{size:cs.map(c=>mv(c,y).sin_pension), sizemode:'area', sizeref:2*Math.max(...cs.map(c=>mv(c,y).sin_pension))/(40**2), sizemin:5,
+             color:cs.map(c=>ramp(DIV,(s[c].foc-0.4)/1.2)), line:{color:cs.map(c=>c===selDep?INK:'#fff'), width:cs.map(c=>c===selDep?2.5:1)}},
+     customdata:cs, hovertext:cs.map(c=>D[c].nombre+'<br>Foc.: '+s[c].foc.toFixed(2)), hoverinfo:'text', showlegend:false}],
+    LAY({title:{text:'Participación en mayores sin pensión vs en beneficiarios', x:0, font:{size:14}}, xaxis:{title:'% de los mayores sin pensión del país', tickformat:'.0%', gridcolor:'#eef1f5'}, yaxis:{title:'% de los beneficiarios del país', tickformat:'.0%', gridcolor:'#eef1f5'}, margin:{l:60,r:16,t:46,b:50}}), CFG);
+  const sc = document.getElementById('gSc'); sc.removeAllListeners && sc.removeAllListeners('plotly_click');
+  sc.on('plotly_click', e => { const c = e.points[0].customdata; if(c) setDep(c); });
+  const nn = nat(y);
+  lollipop('gCupos', cs.map(c=>({n:D[c].nombre, v:s[c].cupos, cod:c})),
+    {titulo:'Cupos para igualar la cobertura nacional (' + pct(nn.cob) + ')', color:i=>i.v>0?WARM:COOL, hov:i=>i.n+'<br>'+(i.v>0?'Faltarían ':'Superan en ')+fmt(Math.abs(i.v))+' cupos', xaxis:{tickformat:'.2s'}});
+}
+/* ---------- Ficha ---------- */
+function ficha(){
+  const c = selDep, d = D[c], y = selYear, m = mv(c,y), n = nat(y), s = shares(y)[c];
+  document.getElementById('fichaTitulo').textContent = d.nombre + ' · ' + y;
+  const aviso = document.getElementById('fichaAviso'), kp = document.getElementById('fichaKpis'), tx = document.getElementById('fichaTexto');
+  const ben = d.pqr[y];
+  if(!d.analizado || !m){
+    aviso.innerHTML = '<div class="warn">Este es un departamento nuevo: la GEIH no permite estimar mayores sin pensión a nivel departamental. Se muestran solo los beneficiarios del PQR.</div>';
+    kp.innerHTML = '<div class="kpi"><div class="v">' + fmt(ben) + '</div><div class="l">Beneficiarios ' + y + ' (PQR)</div></div>';
+    tx.innerHTML = 'Sin indicador de cobertura para este departamento.';
+  } else {
+    aviso.innerHTML = '';
+    const orden = AN.slice().sort((a,b)=>mv(b,y).cobertura-mv(a,y).cobertura), rk = orden.indexOf(c)+1;
+    const ordV = AN.slice().sort((a,b)=>mv(b,y).sin_pension-mv(a,y).sin_pension), rv = ordV.indexOf(c)+1;
+    kp.innerHTML = [
+      [fmt(m.beneficiarios), 'Beneficiarios (PQR)'], [fmt(m.sin_pension), 'Mayores sin pensión'], [pct(1-m.p_pension), 'Sin pensión, de quienes están en edad'],
+      [pct(m.cobertura), 'Cobertura (nacional ' + pct(n.cob) + ')'], ['#' + rk + ' de ' + AN.length, 'Posición en cobertura'], ['#' + rv + ' de ' + AN.length, 'Posición por volumen sin pensión'],
+      [s.foc.toFixed(2), 'Índice de focalización'], [(s.cupos>0?'+':'−') + fmt(Math.abs(s.cupos)), s.cupos>0?'Cupos que faltarían para el promedio nacional':'Cupos por encima del promedio nacional']
+    ].map(k => '<div class="kpi"><div class="v">' + k[0] + '</div><div class="l">' + k[1] + '</div></div>').join('');
+    const lectura = s.foc < 0.8 ? 'Recibe menos cupos de los que le tocarían por su población sin pensión: es un territorio subatendido frente al resto del país.'
+      : s.foc > 1.2 ? 'Recibe más cupos de los que le tocarían por su población sin pensión: la cobertura está por encima del promedio nacional.'
+      : 'Sus cupos son cercanos a lo que le tocaría por su población sin pensión.';
+    const margen = m.cv != null && m.cv > 0.06 ? ' La proporción con pensión es poco precisa en este departamento (coeficiente de variación de ' + pct(m.cv,1) + '), así que conviene leer estas cifras como un orden de magnitud.' : '';
+    tx.innerHTML = '<b>' + d.nombre + ' en ' + y + '.</b> De cada 100 personas en edad de pensión, ' + Math.round((1-m.p_pension)*100) + ' no tienen pensión. Con ' + fmt(m.beneficiarios) + ' beneficiarios, Colombia Mayor cubre el ' + pct(m.cobertura) + ' de ellas, frente a ' + pct(n.cob) + ' en el país. El departamento tiene el ' + pct(s.shS) + ' de los mayores sin pensión y recibe el ' + pct(s.shB) + ' de los beneficiarios. ' + lectura + margen;
+  }
+  // f1: cobertura dept vs nacional
+  const ys = YRS.filter(a=>mv(c,a));
+  Plotly.react('f1', [
+    {type:'scatter', mode:'lines+markers', x:YRS.map(String), y:YRS.map(a=>nat(a).cob), name:'Nacional', line:{color:MUT, dash:'dot'}},
+    {type:'scatter', mode:'lines+markers+text', x:ys.map(String), y:ys.map(a=>mv(c,a).cobertura), name:d.nombre, line:{color:WARM, width:3}, text:ys.map(a=>Math.round(mv(c,a).cobertura*100)+'%'), textposition:'top center'}],
+    LAY({title:{text:'Cobertura frente al promedio nacional', x:0, font:{size:14}}, yaxis:{tickformat:'.0%', range:[0, Math.max(...ys.map(a=>mv(c,a).cobertura), ...YRS.map(a=>nat(a).cob))*1.2], gridcolor:'#eef1f5'}, xaxis:{type:'category'}, legend:{orientation:'h', y:-0.2}}), CFG);
+  // f2: beneficiarios PQR 2020-2025
+  const py = Object.keys(d.pqr).map(Number).sort();
+  Plotly.react('f2', [{type:'bar', x:py.map(String), y:py.map(a=>d.pqr[a]), marker:{color:COOL}, text:py.map(a=>fmt(d.pqr[a])), textposition:'outside'}],
+    LAY({title:{text:'Beneficiarios por año (PQR)', x:0, font:{size:14}}, yaxis:{rangemode:'tozero', gridcolor:'#eef1f5'}, xaxis:{type:'category'}}), CFG);
+  // f3: municipios top
+  const mus = d.mun.map(u=>({n:u.n, v:u.b[y]||0, v0:u.b[FIRST]||0})).filter(u=>u.v>0).sort((a,b)=>b.v-a.v).slice(0,12).reverse();
+  Plotly.react('f3', [{type:'bar', orientation:'h', x:mus.map(u=>u.v), y:mus.map(u=>u.n), marker:{color:COOL}, text:mus.map(u=>fmt(u.v)), textposition:'outside', cliponaxis:false}],
+    LAY({title:{text:'Municipios con más beneficiarios, ' + y, x:0, font:{size:14}}, margin:{l:130,r:50,t:46,b:30}, yaxis:{tickfont:{size:10}}}), CFG);
+  // f4: cambio por municipio
+  const ch = d.mun.map(u=>({n:u.n, v:(u.b[LAST]||0)-(u.b[FIRST]||0)})).filter(u=>u.v!==0).sort((a,b)=>a.v-b.v);
+  const sel = ch.length>14 ? ch.slice(0,7).concat(ch.slice(-7)) : ch;
+  const lx=[], ly=[]; sel.forEach(i=>{ lx.push(0,i.v,null); ly.push(i.n,i.n,null); });
+  Plotly.react('f4', [
+    {type:'scatter', mode:'lines', x:lx, y:ly, line:{color:'#c9d1de', width:2}, hoverinfo:'skip', showlegend:false},
+    {type:'scatter', mode:'markers', x:sel.map(i=>i.v), y:sel.map(i=>i.n), marker:{size:10, color:sel.map(i=>i.v>0?COOL:WARM)}, text:sel.map(i=>i.n+': '+(i.v>0?'+':'')+fmt(i.v)), hoverinfo:'text', showlegend:false}],
+    LAY({title:{text:'Cambio de beneficiarios por municipio, ' + FIRST + '–' + LAST, x:0, font:{size:14}}, margin:{l:130,r:20,t:46,b:30}, yaxis:{tickfont:{size:10}}, xaxis:{gridcolor:'#eef1f5'}}), CFG);
+}
+/* ---------- Control ---------- */
+function setDep(c){ selDep = c; document.getElementById('selDep').value = c; todo(); }
+function todo(){ cobMapa(); pp(); foco(); ficha(); }
+function init(){
+  const sd = document.getElementById('selDep'), sy = document.getElementById('selAnio');
+  CODES.slice().sort((a,b)=>D[a].nombre.localeCompare(D[b].nombre,'es')).forEach(c => sd.add(new Option(D[c].nombre + (D[c].analizado ? '' : ' (nuevo)'), c)));
+  YRS.slice().reverse().forEach(y => sy.add(new Option(y, y)));
+  sd.value = selDep; sy.value = selYear;
+  sd.onchange = () => { selDep = sd.value; todo(); };
+  sy.onchange = () => { selYear = +sy.value; todo(); };
+  const pocos = Object.entries(M.meses||{}).filter(e=>e[1]<12); if(pocos.length){ const l=document.getElementById('limMeses'); l.style.display='list-item'; l.textContent='La GEIH de ' + pocos.map(e=>e[0]+' tiene '+e[1]+' meses').join(' y ') + '; las cifras anuales se calculan con los meses disponibles.'; }
+  hallazgos(); tarjetas(); tam(); heat(); slope(); todo();
+}
+init();
+</script>
+</body>
+</html>
