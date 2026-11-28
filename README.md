@@ -5,6 +5,8 @@ Autores: Juan Esteban Carvajal Cruz (202614312) y Olga Lucia Ramirez Ordoñez (2
 
 **Datos para el tutorial en un solo archivo:** [Datos_Colombia_Mayor.zip](https://github.com/juancarvajal0018-sys/colombia-mayor-cobertura/raw/main/Datos_Colombia_Mayor.zip) (18 MB). El tutorial `tutorial-colombia-mayor.html` enlaza a este archivo.
 
+**Entregable del curso (notebook + datos, ejecutable):** [Entrega_Colombia_Mayor.zip](https://github.com/juancarvajal0018-sys/colombia-mayor-cobertura/raw/main/Entrega_Colombia_Mayor.zip) (20 MB). Contiene `Tutorial_Colombia_Mayor.ipynb`, `data/`, `requirements.txt` y el reporte interactivo.
+
 ## Contenido
 - `tutorial-colombia-mayor.html`: guía paso a paso para reproducir el análisis con un agente de código.
 - `reference/reporte_objetivo.html`: reporte final interactivo (selector de departamento y año).
