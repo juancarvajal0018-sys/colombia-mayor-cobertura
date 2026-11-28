@@ -20,6 +20,7 @@ URLS = {
     "proy_mun": "https://www.dane.gov.co/files/censo2018/proyecciones-de-poblacion/Municipal/PPED-AreaSexoEdadMun-2018-2042_VP.xlsx",
     "ipm_mun": "https://www.dane.gov.co/files/investigaciones/condiciones_vida/pobreza/2018/informacion-censal/anexo-censal-pobreza-municipal-2018.xlsx",
     "geo_dep": "https://raw.githubusercontent.com/caticoa3/colombia_mapa/master/co_2018_MGN_DPTO_POLITICO.geojson",
+    "pobreza_dep": "https://www.dane.gov.co/files/operaciones/PM/anex-PMDepartamental-2025.xlsx",
     "pobreza_pagina": "https://www.dane.gov.co/index.php/estadisticas-por-tema/pobreza-y-condiciones-de-vida/pobreza-monetaria",
     "microdatos": "https://microdatos.dane.gov.co/index.php/catalog/{cat}/get-microdata",
 }

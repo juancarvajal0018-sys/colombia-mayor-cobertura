@@ -27,7 +27,9 @@ def _abrir(ruta):
 
 def _leer(z, clave, cols):
     nombre = next(n for n in z.namelist() if clave in n.lower() and n.lower().endswith(".csv"))
-    return pd.read_csv(z.open(nombre), sep=";", encoding="latin1", low_memory=False, dtype=str,
+    cabecera = z.open(nombre).readline().decode("latin1")
+    sep = ";" if cabecera.count(";") > cabecera.count(",") else ","     # algunos meses (p. ej. enero 2022) vienen separados por coma
+    return pd.read_csv(z.open(nombre), sep=sep, encoding="latin1", low_memory=False, dtype=str,
                        usecols=lambda c: c in cols)
 
 

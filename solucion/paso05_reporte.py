@@ -35,6 +35,16 @@ def main():
         c = r.geometry.representative_point()
         geo[r.cod] = {"x": xs, "y": ys, "cx": round(c.x, 3), "cy": round(c.y, 3)}
 
+    if "pobreza" not in ind:
+        ind["pobreza"] = float("nan")
+    res = json.loads((SALIDAS / "resultados.json").read_text())
+    mun_ind = {}
+    f_mun = SALIDAS / "indicadores_municipal.csv"
+    if f_mun.exists():
+        mi = pd.read_csv(f_mun, dtype={"cod_dane": str, "cod_depto": str})
+        mi = mi[mi.anio == mi.anio.max()]
+        for cod, g_ in mi.groupby("cod_depto"):
+            mun_ind[cod] = [{"n": nombre_mun.get(r.cod_dane, r.cod_dane), "c": round(float(r.cobertura_bruta), 4), "ipm": float(r.ipm), "b": float(r.beneficiarios)} for r in g_.itertuples()]
     anios = sorted(ind.anio.unique().tolist())
     deptos = {}
     for cod in sorted(nombre_dep):
@@ -45,10 +55,12 @@ def main():
         fila["anios"] = {}
         for _, r in ind[ind.cod_depto == cod].iterrows():
             fila["anios"][int(r.anio)] = {k: (None if pd.isna(r[k]) else float(r[k])) for k in
-                                          ["beneficiarios", "pob_epp", "p_pension", "sin_pension", "cobertura", "cv", "n_obs", "razon_geih_pqr"]}
+                                          ["beneficiarios", "pob_epp", "p_pension", "sin_pension", "cobertura", "cv", "n_obs", "razon_geih_pqr", "pobreza"]}
         m = mun[mun.cod_depto == cod]
         piv = m.pivot_table(index="cod_dane", columns="anio", values="beneficiarios", aggfunc="sum")
         fila["mun"] = [{"n": nombre_mun.get(c, c), "b": {int(a): (None if pd.isna(v) else float(v)) for a, v in row.items()}} for c, row in piv.iterrows()]
+        if cod in mun_ind:
+            fila["munb"] = mun_ind[cod]
         deptos[cod] = fila
 
     meta = {
@@ -59,6 +71,7 @@ def main():
         "n_analizados": int(ind.cod_depto.nunique()),
         "denominador": str(ind.denominador.iloc[0]),
         "nuevos": NUEVOS,
+        "reg": res.get("reg"), "mun_res": res.get("mun"),
         "meses": {int(a): int(b) for a, b in pd.read_csv(SALIDAS / "geih_depto_anio.csv").groupby("anio").n_meses.first().items()},
     }
     datos = {"meta": meta, "deptos": deptos, "geo": geo}

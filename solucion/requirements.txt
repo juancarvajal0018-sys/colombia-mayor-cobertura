@@ -1,10 +1,7 @@
 pandas>=2.0
 numpy
 openpyxl
-xlrd
 requests
-beautifulsoup4
 geopandas
-folium
 plotly
 statsmodels

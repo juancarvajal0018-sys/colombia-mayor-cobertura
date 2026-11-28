@@ -6,9 +6,9 @@ import statsmodels.formula.api as smf
 from config import SALIDAS, NUEVOS
 
 
-def leer(nombre, **kw):
+def leer(nombre):
     r = SALIDAS / nombre
-    return pd.read_csv(r, dtype={"cod_depto": str}, **kw) if r.exists() else None
+    return pd.read_csv(r, dtype={"cod_depto": str, "cod_dane": str}) if r.exists() else None
 
 
 def indice_concentracion(d, orden="pobreza", ben="beneficiarios", pob="sin_pension"):
@@ -47,6 +47,16 @@ def main():
         m = smf.ols("cobertura ~ pobreza + C(anio)", data=d).fit(cov_type="cluster", cov_kwds={"groups": d["cod_depto"]})
         res["reg"] = {"coef": float(m.params["pobreza"]), "ee": float(m.bse["pobreza"]), "p": float(m.pvalues["pobreza"]),
                       "n": int(m.nobs), "r2": float(m.rsquared), "tabla": m.summary().tables[1].as_text()}
+    mun = leer("beneficiarios_municipio_anio.csv")
+    pm, ipm = leer("poblacion_mun_anio.csv"), leer("ipm_municipal.csv")
+    if mun is not None and pm is not None and ipm is not None:
+        pm["cod_dane"] = pm.cod_dane.astype(str).str.zfill(5)
+        ipm["cod_dane"] = ipm.cod_dane.astype(str).str.zfill(5)
+        m = mun.merge(pm, on=["cod_dane", "anio"]).merge(ipm, on="cod_dane")
+        m["cobertura_bruta"] = m.beneficiarios / m.pob_epp_mun
+        m.to_csv(SALIDAS / "indicadores_municipal.csv", index=False)
+        u = m[m.anio == m.anio.max()]
+        res["mun"] = {"n": int(len(u)), "corr": float(u.cobertura_bruta.corr(u.ipm)), "anio": int(m.anio.max())}
     (SALIDAS / "resultados.json").write_text(json.dumps(res))
     print(base.groupby("anio")[["beneficiarios", "cobertura"]].agg(["sum", "median"]))
 

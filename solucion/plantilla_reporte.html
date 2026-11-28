@@ -107,6 +107,20 @@ footer{padding:30px 0 60px;font:13.5px/1.5 system-ui,sans-serif;color:var(--mute
 <p class="note">Derecha: cupos que faltarían para que el departamento alcance la cobertura promedio nacional. Es un ejercicio de referencia, no una meta oficial ni una cifra de demanda: no todos los mayores sin pensión cumplen los requisitos del programa.</p>
 </section>
 
+<section id="pobreza">
+<h2><span class="n">5B · ¿QUÉ TANTO COINCIDE CON LA POBREZA?</span>La asignación frente a la necesidad</h2>
+<p>Hasta aquí comparamos cupos con mayores sin pensión. Falta cruzarlo con pobreza: si el programa llega a quienes más lo necesitan, la cobertura debería ser mayor donde hay más pobreza. Lo medimos de dos formas: un <b>índice de concentración</b> y una <b>regresión simple</b>.</p>
+<div class="two">
+ <div><div id="gPob" class="chart" style="height:520px"></div></div>
+ <div><div id="gIC" class="chart" style="height:520px"></div></div>
+</div>
+<p class="note">Izquierda: cada punto es un departamento en el año elegido, con pobreza monetaria en el eje horizontal. Derecha: curva de concentración (departamentos ordenados del más pobre al menos pobre); por encima de la diagonal, los beneficiarios están sobrerrepresentados en los departamentos más pobres.</p>
+<div class="find" id="textoPobreza"></div>
+<h3>Regresión (statsmodels)</h3>
+<p class="sub">Cobertura = a + b · pobreza + efectos de año. Errores estándar robustos agrupados por departamento. N = departamento-año.</p>
+<pre id="tablaReg" style="font-size:12px;overflow:auto;background:#fff;border:1px solid var(--line);padding:12px;border-radius:10px"></pre>
+</section>
+
 <section>
 <h2><span class="n">6 · FICHA TERRITORIAL</span><span id="fichaTitulo"></span></h2>
 <p class="sub">Cambia de departamento arriba para actualizar esta ficha.</p>
@@ -121,16 +135,19 @@ footer{padding:30px 0 60px;font:13.5px/1.5 system-ui,sans-serif;color:var(--mute
  <div><div id="f3" class="chart" style="height:460px"></div></div>
  <div><div id="f4" class="chart" style="height:460px"></div></div>
 </div>
-<p class="note">Los municipios se comparan solo en número de beneficiarios (PQR): no hay una estimación de mayores sin pensión por municipio con estas fuentes.</p>
+<h3>Extensión municipal (descriptiva)</h3>
+<p class="sub">La GEIH no es representativa a nivel municipal, así que aquí no se calcula población sin pensión. Se usa una <b>cobertura bruta</b> (beneficiarios ÷ población en edad de pensión, sin descontar a quienes tienen pensión) y se compara con el IPM del censo 2018.</p>
+<div id="f5" class="chart" style="height:430px"></div>
+<p class="note" id="notaMun"></p>
 </section>
 
 <section>
 <h2><span class="n">7 · CÓMO LEERLO</span>Límites que conviene tener presentes</h2>
 <ul style="font-size:1rem">
 <li>Los resultados describen una <b>asignación por cupos</b>. No se afirma que un departamento tenga más o menos cupos <i>por</i> alguna razón.</li>
-<li>Los mayores sin pensión son un máximo posible de demanda. Faltaría cruzarlos con pobreza para saber cuántos cumplen los requisitos.</li>
-<li>La GEIH permite estimar por departamento solo para 23 departamentos y Bogotá. Los nueve departamentos nuevos quedan fuera del análisis.</li>
-<li>En Bogotá, la GEIH registra más personas que dicen recibir Colombia Mayor que beneficiarios en el PQR. Puede deberse a que se confunde con subsidios distritales; es una hipótesis que no verificamos.</li>
+<li>Los mayores sin pensión son un máximo posible de demanda: no todos cumplen los requisitos del programa. La pobreza se mide a nivel departamental y no identifica a los hogares.</li>
+<li>La GEIH permite estimar por departamento solo para 23 departamentos y Bogotá. Los nueve departamentos nuevos quedan fuera del análisis. A nivel municipal la GEIH no es representativa; por eso el análisis municipal es solo descriptivo.</li>
+<li>En Bogotá, la GEIH registra más personas que dicen recibir Colombia Mayor que beneficiarios en el PQR. Para los beneficiarios usamos siempre el PQR, que es la cifra administrativa entregada por Prosperidad Social.</li>
 <li>En 2023 y 2024 el PQR solo trae el total anual de beneficiarios; en 2025 usamos el promedio de los ciclos 1 a 11. No son exactamente el mismo tipo de cifra que 2020 a 2022 (promedio de pagos).</li>
 <li id="limMeses" style="display:none"></li>
 <li>Las proporciones de la GEIH tienen margen de error, mayor en los departamentos pequeños. En la ficha se muestra una medida aproximada (coeficiente de variación).</li>
@@ -213,10 +230,12 @@ function tarjetas(){
   const geih = M.geih_personas.toLocaleString('es-CO');
   document.getElementById('tarjetas').innerHTML =
    '<div class="card"><b>PQR · Prosperidad Social</b>Beneficiarios de Colombia Mayor por municipio. Contiene ' + M.pqr_munis.toLocaleString('es-CO') + ' municipios y ' + M.pqr_filas.toLocaleString('es-CO') + ' registros municipio-año entre 2020 y 2025. Usamos los datos del PQR porque es el único registro administrativo con el detalle territorial.</div>' +
-   '<div class="card"><b>GEIH · DANE</b>Encuesta de hogares ' + FIRST + '–' + LAST + '. Usamos ' + geih + ' registros de personas en edad de pensión para estimar qué proporción tiene pensión y cuántos mayores hay por departamento.</div>' +
+   '<div class="card"><b>GEIH · DANE</b>Encuesta de hogares ' + FIRST + '–' + LAST + '. Usamos ' + geih + ' registros de personas en edad de pensión para estimar qué proporción tiene pensión en cada departamento.</div>' +
+   '<div class="card"><b>Proyecciones de población · DANE</b>Población por sexo y edad simple de cada departamento y municipio. De ahí sale cuántas personas están en edad de pensión.</div>' +
+   '<div class="card"><b>Pobreza · DANE</b>Pobreza monetaria por departamento ' + FIRST + '–' + LAST + ' (GEIH) y, para la extensión municipal, el Índice de Pobreza Multidimensional del censo 2018.</div>' +
    '<div class="card"><b>Edad de pensión</b>Mujeres desde 57 años y hombres desde 62. Así se define el universo de mayores sobre el que se mide la cobertura.</div>' +
    '<div class="card"><b>Territorio</b>' + M.n_analizados + ' departamentos con estimación confiable (23 más Bogotá). Los nueve departamentos nuevos se excluyen. Mapa: Marco Geoestadístico Nacional del DANE.</div>';
-  document.getElementById('avisoDenom').innerHTML = '<b>Sobre el denominador.</b> La población en edad de pensión sale de ' + (M.denominador.indexOf('GEIH')>=0 ? 'los factores de expansión de la GEIH, que ya están calibrados con las proyecciones del DANE. Si se usan directamente las proyecciones, las cifras pueden moverse levemente.' : 'las proyecciones de población del DANE.');
+  document.getElementById('avisoDenom').innerHTML = '<b>El indicador de cobertura.</b> Cobertura = beneficiarios del PQR ÷ [población en edad de pensión (proyecciones DANE) × proporción sin pensión (GEIH)]. Es el cociente entre quienes reciben el subsidio y quienes, por edad y sin pensión, podrían necesitarlo.';
 }
 function tam(){
   const x=[], con=[], sinNo=[], cm=[];
@@ -296,13 +315,14 @@ function ficha(){
     kp.innerHTML = [
       [fmt(m.beneficiarios), 'Beneficiarios (PQR)'], [fmt(m.sin_pension), 'Mayores sin pensión'], [pct(1-m.p_pension), 'Sin pensión, de quienes están en edad'],
       [pct(m.cobertura), 'Cobertura (nacional ' + pct(n.cob) + ')'], ['#' + rk + ' de ' + AN.length, 'Posición en cobertura'], ['#' + rv + ' de ' + AN.length, 'Posición por volumen sin pensión'],
-      [s.foc.toFixed(2), 'Índice de focalización'], [(s.cupos>0?'+':'−') + fmt(Math.abs(s.cupos)), s.cupos>0?'Cupos que faltarían para el promedio nacional':'Cupos por encima del promedio nacional']
+      [m.pobreza!=null?pct(m.pobreza):'–', 'Pobreza monetaria'], [s.foc.toFixed(2), 'Índice de focalización'], [(s.cupos>0?'+':'−') + fmt(Math.abs(s.cupos)), s.cupos>0?'Cupos que faltarían para el promedio nacional':'Cupos por encima del promedio nacional']
     ].map(k => '<div class="kpi"><div class="v">' + k[0] + '</div><div class="l">' + k[1] + '</div></div>').join('');
     const lectura = s.foc < 0.8 ? 'Recibe menos cupos de los que le tocarían por su población sin pensión: es un territorio subatendido frente al resto del país.'
       : s.foc > 1.2 ? 'Recibe más cupos de los que le tocarían por su población sin pensión: la cobertura está por encima del promedio nacional.'
       : 'Sus cupos son cercanos a lo que le tocaría por su población sin pensión.';
     const margen = m.cv != null && m.cv > 0.06 ? ' La proporción con pensión es poco precisa en este departamento (coeficiente de variación de ' + pct(m.cv,1) + '), así que conviene leer estas cifras como un orden de magnitud.' : '';
-    tx.innerHTML = '<b>' + d.nombre + ' en ' + y + '.</b> De cada 100 personas en edad de pensión, ' + Math.round((1-m.p_pension)*100) + ' no tienen pensión. Con ' + fmt(m.beneficiarios) + ' beneficiarios, Colombia Mayor cubre el ' + pct(m.cobertura) + ' de ellas, frente a ' + pct(n.cob) + ' en el país. El departamento tiene el ' + pct(s.shS) + ' de los mayores sin pensión y recibe el ' + pct(s.shB) + ' de los beneficiarios. ' + lectura + margen;
+    const fit = window.__fit && m.pobreza!=null ? ' Con su nivel de pobreza (' + pct(m.pobreza) + '), la línea de ajuste entre departamentos anticipa una cobertura de ' + pct(window.__fit.a + window.__fit.b*m.pobreza) + ' y el departamento tiene ' + pct(m.cobertura) + '.' : '';
+    tx.innerHTML = '<b>' + d.nombre + ' en ' + y + '.</b> De cada 100 personas en edad de pensión, ' + Math.round((1-m.p_pension)*100) + ' no tienen pensión. Con ' + fmt(m.beneficiarios) + ' beneficiarios, Colombia Mayor cubre el ' + pct(m.cobertura) + ' de ellas, frente a ' + pct(n.cob) + ' en el país. El departamento tiene el ' + pct(s.shS) + ' de los mayores sin pensión y recibe el ' + pct(s.shB) + ' de los beneficiarios. ' + lectura + fit + margen;
   }
   // f1: cobertura dept vs nacional
   const ys = YRS.filter(a=>mv(c,a));
@@ -327,9 +347,43 @@ function ficha(){
     {type:'scatter', mode:'markers', x:sel.map(i=>i.v), y:sel.map(i=>i.n), marker:{size:10, color:sel.map(i=>i.v>0?COOL:WARM)}, text:sel.map(i=>i.n+': '+(i.v>0?'+':'')+fmt(i.v)), hoverinfo:'text', showlegend:false}],
     LAY({title:{text:'Cambio de beneficiarios por municipio, ' + FIRST + '–' + LAST, x:0, font:{size:14}}, margin:{l:130,r:20,t:46,b:30}, yaxis:{tickfont:{size:10}}, xaxis:{gridcolor:'#eef1f5'}}), CFG);
 }
+
+function pobreza(){
+  const y=selYear, cs=AN.filter(c=>mv(c,y)&&mv(c,y).pobreza!=null);
+  if(!cs.length) return;
+  const xs=cs.map(c=>mv(c,y).pobreza), ys=cs.map(c=>mv(c,y).cobertura), n=xs.length, mx=xs.reduce((a,b)=>a+b)/n, my=ys.reduce((a,b)=>a+b)/n;
+  const b=xs.reduce((t,x,i)=>t+(x-mx)*(ys[i]-my),0)/xs.reduce((t,x)=>t+(x-mx)**2,0), a=my-b*mx, x0=Math.min(...xs), x1=Math.max(...xs);
+  Plotly.react('gPob',[
+    {type:'scatter',mode:'lines',x:[x0,x1],y:[a+b*x0,a+b*x1],line:{color:MUT,dash:'dot'},hoverinfo:'skip',showlegend:false},
+    {type:'scatter',mode:'markers+text',x:xs,y:ys,text:cs.map(c=>(Math.abs(mv(c,y).cobertura-(a+b*mv(c,y).pobreza))>0.07||c===selDep)?D[c].nombre:''),textposition:'top center',textfont:{size:10},
+     marker:{size:cs.map(c=>mv(c,y).sin_pension),sizemode:'area',sizeref:2*Math.max(...cs.map(c=>mv(c,y).sin_pension))/(36**2),sizemin:6,color:cs.map(c=>c===selDep?INK:COOL),opacity:.75,line:{color:'#fff',width:1}},
+     hovertext:cs.map(c=>D[c].nombre+'<br>Pobreza: '+pct(mv(c,y).pobreza)+'<br>Cobertura: '+pct(mv(c,y).cobertura)),hoverinfo:'text',customdata:cs,showlegend:false}],
+    LAY({title:{text:'Cobertura vs pobreza monetaria, '+y,x:0,font:{size:14}},xaxis:{title:'Pobreza monetaria',tickformat:'.0%',gridcolor:'#eef1f5'},yaxis:{title:'Cobertura',tickformat:'.0%',gridcolor:'#eef1f5'},margin:{l:60,r:16,t:46,b:50}}),CFG);
+  const g=document.getElementById('gPob'); g.removeAllListeners&&g.removeAllListeners('plotly_click'); g.on('plotly_click',e=>{const c=e.points[0].customdata; if(c) setDep(c);});
+  // curvas de concentración
+  const tr=[{type:'scatter',mode:'lines',x:[0,1],y:[0,1],line:{color:MUT,dash:'dot'},name:'Igualdad',hoverinfo:'skip'}], ics={};
+  YRS.forEach((yy,k)=>{ const arr=AN.filter(c=>mv(c,yy)&&mv(c,yy).pobreza!=null).sort((p,q)=>mv(q,yy).pobreza-mv(p,yy).pobreza);
+    if(!arr.length) return; const S=arr.reduce((t,c)=>t+mv(c,yy).sin_pension,0), B=arr.reduce((t,c)=>t+mv(c,yy).beneficiarios,0);
+    let cx=0,cy=0,area=0; const X=[0],Y=[0]; arr.forEach(c=>{const nx=cx+mv(c,yy).sin_pension/S, ny=cy+mv(c,yy).beneficiarios/B; area+=(nx-cx)*(ny+cy)/2; cx=nx; cy=ny; X.push(cx); Y.push(cy);});
+    ics[yy]=2*area-1; tr.push({type:'scatter',mode:'lines',x:X,y:Y,name:yy+' (IC = '+(2*area-1).toFixed(3)+')',line:{width:yy===y?3.5:1.5,color:['#9ecae1','#6baed6','#3182bd','#08519c'][k%4]}}); });
+  Plotly.react('gIC',tr,LAY({title:{text:'Curvas de concentración',x:0,font:{size:14}},xaxis:{title:'% acumulado de mayores sin pensión (de más a menos pobre)',tickformat:'.0%',gridcolor:'#eef1f5'},yaxis:{title:'% acumulado de beneficiarios',tickformat:'.0%',gridcolor:'#eef1f5'},legend:{orientation:'h',y:-0.28},margin:{l:60,r:16,t:46,b:50}}),CFG);
+  window.__fit={a:a,b:b};
+  const r=M.reg, ic=ics[LAST];
+  document.getElementById('textoPobreza').innerHTML='<b>Qué se encuentra.</b> El índice de concentración es positivo en todos los años (' + YRS.filter(a=>ics[a]!=null).map(a=>a+': '+ics[a].toFixed(2)).join(', ') + '): los beneficiarios se concentran algo más en los departamentos pobres que la población sin pensión. ' + (r ? 'En la regresión, 10 puntos porcentuales más de pobreza se asocian con ' + (r.coef*10).toFixed(1).replace('.',',') + ' puntos más de cobertura (p = ' + r.p.toFixed(3).replace('.',',') + ', R² = ' + r.r2.toFixed(2).replace('.',',') + '). ' : '') + 'La relación es moderada: la pobreza explica una parte pequeña de las diferencias entre departamentos, y es una asociación, no un efecto causal.';
+  if(r) document.getElementById('tablaReg').textContent = r.tabla;
+}
+function munFicha(){
+  const d=D[selDep], el=document.getElementById('f5'), nota=document.getElementById('notaMun');
+  if(!d.munb||!d.munb.length){ Plotly.purge('f5'); el.style.display='none'; nota.textContent='Sin datos municipales para este departamento.'; return; }
+  el.style.display='block'; const u=d.munb;
+  Plotly.react('f5',[{type:'scatter',mode:'markers',x:u.map(m=>m.ipm),y:u.map(m=>m.c),marker:{size:u.map(m=>m.b),sizemode:'area',sizeref:2*Math.max(...u.map(m=>m.b))/(34**2),sizemin:4,color:COOL,opacity:.6,line:{color:'#fff',width:.8}},
+     hovertext:u.map(m=>m.n+'<br>IPM 2018: '+pct(m.ipm)+'<br>Cobertura bruta: '+pct(m.c)+'<br>Beneficiarios: '+fmt(m.b)),hoverinfo:'text',showlegend:false}],
+    LAY({title:{text:'Municipios de '+d.nombre+': cobertura bruta vs IPM 2018 (tamaño = beneficiarios)',x:0,font:{size:14}},xaxis:{title:'IPM municipal, censo 2018',tickformat:'.0%',gridcolor:'#eef1f5'},yaxis:{title:'Cobertura bruta',tickformat:'.0%',gridcolor:'#eef1f5'},margin:{l:60,r:16,t:46,b:50}}),CFG);
+  const mr=M.mun_res; nota.textContent='Cobertura bruta de ' + (mr?mr.anio:LAST) + '. ' + (mr?'En los ' + mr.n.toLocaleString('es-CO') + ' municipios del país la correlación con el IPM es ' + mr.corr.toFixed(2).replace('.',',') + '. ':'') + 'Es una lectura descriptiva: la cobertura bruta incluye a personas con pensión en el denominador.';
+}
 /* ---------- Control ---------- */
 function setDep(c){ selDep = c; document.getElementById('selDep').value = c; todo(); }
-function todo(){ cobMapa(); pp(); foco(); ficha(); }
+function todo(){ cobMapa(); pp(); foco(); pobreza(); ficha(); munFicha(); }
 function init(){
   const sd = document.getElementById('selDep'), sy = document.getElementById('selAnio');
   CODES.slice().sort((a,b)=>D[a].nombre.localeCompare(D[b].nombre,'es')).forEach(c => sd.add(new Option(D[c].nombre + (D[c].analizado ? '' : ' (nuevo)'), c)));

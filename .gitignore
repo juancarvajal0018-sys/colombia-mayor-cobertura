@@ -1,5 +1,5 @@
-datos/dane/proyecciones_municipal.xlsx
-datos/geih/*.zip
-datos/geih/*/
+solucion/datos/dane/proyecciones_municipal.xlsx
+solucion/datos/geih/*.zip
+solucion/datos/geih/*/
 __pycache__/
 .venv/
