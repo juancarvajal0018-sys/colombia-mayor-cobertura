@@ -3,7 +3,7 @@ Cobertura territorial del subsidio al adulto mayor, 2022-2025 (departamentos; mu
 
 Autores: Juan Esteban Carvajal Cruz (202614312) y Olga Lucia Ramirez Ordoñez (202624900). Introducción a Python, trabajo final.
 
-**Descarga todo en un solo archivo:** [Tutorial_Colombia_Mayor.zip](https://github.com/juancarvajal0018-sys/colombia-mayor-cobertura/raw/main/Tutorial_Colombia_Mayor.zip) (37 MB: tutorial, datos, reporte objetivo y solución).
+**Datos para el tutorial en un solo archivo:** [Datos_Colombia_Mayor.zip](https://github.com/juancarvajal0018-sys/colombia-mayor-cobertura/raw/main/Datos_Colombia_Mayor.zip) (18 MB). El tutorial `tutorial-colombia-mayor.html` enlaza a este archivo.
 
 ## Contenido
 - `tutorial-colombia-mayor.html`: guía paso a paso para reproducir el análisis con un agente de código.
